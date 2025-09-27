@@ -1,0 +1,520 @@
+{
+  "info": {
+    "name": "GramConnect Complete Admin APIs",
+    "description": "Complete Admin API Collection for Testing All Features",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{admin_jwt_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    },
+    {
+      "key": "admin_jwt_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_jwt_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "complaint_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔐 Admin Authentication",
+      "item": [
+        {
+          "name": "1. Seed Super Admin",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@gramconnect.com\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admins/seed",
+              "host": ["{{base_url}}"],
+              "path": ["admins", "seed"]
+            }
+          }
+        },
+        {
+          "name": "2. Admin Login (Password)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@gramconnect.com\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/admin/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "admin", "login"]
+            }
+          }
+        },
+        {
+          "name": "3. Verify Admin OTP",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"admin@gramconnect.com\",\n  \"type\": \"ADMIN_LOGIN\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/otp/verify",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "otp", "verify"]
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "if (pm.response.code === 200) {",
+                    "    const response = pm.response.json();",
+                    "    pm.collectionVariables.set('admin_jwt_token', response.token);",
+                    "    pm.collectionVariables.set('admin_id', response.userId);",
+                    "}"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "4. Create District Admin",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Chennai District Admin\",\n  \"email\": \"chennai.admin@gramconnect.com\",\n  \"password\": \"Admin@123\",\n  \"assignedDistrict\": \"Chennai\",\n  \"assignedPanchayat\": \"Tambaram\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admins",
+              "host": ["{{base_url}}"],
+              "path": ["admins"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👥 User Management",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "Get Users by District",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/users?district=Chennai",
+              "host": ["{{base_url}}"],
+              "path": ["users"],
+              "query": [{"key": "district", "value": "Chennai"}]
+            }
+          }
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{user_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Update User Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/status",
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{user_id}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{user_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📝 Complaint Management",
+      "item": [
+        {
+          "name": "Get All Complaints",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/complaints/admin/all",
+              "host": ["{{base_url}}"],
+              "path": ["complaints", "admin", "all"]
+            }
+          }
+        },
+        {
+          "name": "Get Complaints by Status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/complaints/admin/status/PENDING",
+              "host": ["{{base_url}}"],
+              "path": ["complaints", "admin", "status", "PENDING"]
+            }
+          }
+        },
+        {
+          "name": "Update Complaint Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_PROGRESS\",\n  \"adminNote\": \"Working on this issue\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/complaints/{{complaint_id}}/status",
+              "host": ["{{base_url}}"],
+              "path": ["complaints", "{{complaint_id}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "Assign Complaint to Admin",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assignedAdminId\": \"{{admin_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/complaints/{{complaint_id}}/assign",
+              "host": ["{{base_url}}"],
+              "path": ["complaints", "{{complaint_id}}", "assign"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🗑️ Garbage Schedule Management",
+      "item": [
+        {
+          "name": "Create Garbage Schedule",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"district\": \"Chennai\",\n  \"panchayat\": \"Tambaram\",\n  \"village\": \"Perungalathur\",\n  \"ward\": \"Ward 1\",\n  \"days\": [\"MON\", \"WED\", \"FRI\"],\n  \"time\": \"07:00\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/schedules",
+              "host": ["{{base_url}}"],
+              "path": ["schedules"]
+            }
+          }
+        },
+        {
+          "name": "Get All Schedules",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/schedules",
+              "host": ["{{base_url}}"],
+              "path": ["schedules"]
+            }
+          }
+        },
+        {
+          "name": "Update Schedule",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"days\": [\"TUE\", \"THU\", \"SAT\"],\n  \"time\": \"08:00\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/schedules/{{schedule_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["schedules", "{{schedule_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Schedule",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/schedules/{{schedule_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["schedules", "{{schedule_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 Statistics & Reports",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/admin/stats/dashboard",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "stats", "dashboard"]
+            }
+          }
+        },
+        {
+          "name": "Get Complaint Stats",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/admin/stats/complaints?district=Chennai",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "stats", "complaints"],
+              "query": [{"key": "district", "value": "Chennai"}]
+            }
+          }
+        },
+        {
+          "name": "Get User Stats",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/admin/stats/users",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "stats", "users"]
+            }
+          }
+        },
+        {
+          "name": "Get Schedule Stats",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/admin/stats/schedules",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "stats", "schedules"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔔 Notification Management",
+      "item": [
+        {
+          "name": "Send Notification to User",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{user_id}}\",\n  \"title\": \"System Maintenance\",\n  \"body\": \"The system will be under maintenance from 2 AM to 4 AM\",\n  \"type\": \"ADMIN_MESSAGE\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/notifications/send",
+              "host": ["{{base_url}}"],
+              "path": ["notifications", "send"]
+            }
+          }
+        },
+        {
+          "name": "Send Broadcast Notification",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"System Update\",\n  \"body\": \"New features have been added to the app\",\n  \"type\": \"ADMIN_MESSAGE\",\n  \"district\": \"Chennai\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/notifications/broadcast",
+              "host": ["{{base_url}}"],
+              "path": ["notifications", "broadcast"]
+            }
+          }
+        },
+        {
+          "name": "Get All Notifications",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/notifications",
+              "host": ["{{base_url}}"],
+              "path": ["notifications"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🗑️ Missed Pickup Management",
+      "item": [
+        {
+          "name": "Get All Missed Pickups",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/missed-pickups",
+              "host": ["{{base_url}}"],
+              "path": ["missed-pickups"]
+            }
+          }
+        },
+        {
+          "name": "Get Missed Pickups by Status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/missed-pickups?status=OPEN",
+              "host": ["{{base_url}}"],
+              "path": ["missed-pickups"],
+              "query": [{"key": "status", "value": "OPEN"}]
+            }
+          }
+        },
+        {
+          "name": "Update Missed Pickup Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACKNOWLEDGED\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/missed-pickups/{{pickup_id}}/status",
+              "host": ["{{base_url}}"],
+              "path": ["missed-pickups", "{{pickup_id}}", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍💼 Admin Management",
+      "item": [
+        {
+          "name": "Get All Admins",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/admins",
+              "host": ["{{base_url}}"],
+              "path": ["admins"]
+            }
+          }
+        },
+        {
+          "name": "Create New Admin",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Coimbatore District Admin\",\n  \"email\": \"coimbatore.admin@gramconnect.com\",\n  \"password\": \"Admin@123\",\n  \"assignedDistrict\": \"Coimbatore\",\n  \"assignedPanchayat\": \"Pollachi\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admins",
+              "host": ["{{base_url}}"],
+              "path": ["admins"]
+            }
+          }
+        },
+        {
+          "name": "Update Admin",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Updated Admin Name\",\n  \"assignedDistrict\": \"Chennai\",\n  \"assignedPanchayat\": \"Pallavaram\",\n  \"active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admins/{{admin_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["admins", "{{admin_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Admin",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/admins/{{admin_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["admins", "{{admin_id}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
